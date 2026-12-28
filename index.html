@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#12100E">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ELITE Furniture">
+<title>ELITE Furniture</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{background:#12100E;color:#F6F1E9;font:16px/1.6 -apple-system,system-ui,"Segoe UI",Tahoma,sans-serif}
+.hero{position:relative;height:88vh;height:88svh;overflow:hidden}
+.hero canvas{position:absolute;inset:0;width:100%;height:100%}
+.hero .words{position:absolute;inset:auto 0 0 0;padding:90px 24px 28px;text-align:center;background:linear-gradient(transparent,#12100E 85%)}
+.logo{font:700 64px/1 Georgia,serif;color:#D9BC85;letter-spacing:4px}
+h1{font-size:28px;font-weight:600}
+.muted{color:#A89D8E;font-size:14px}
+.lang{position:absolute;top:calc(14px + env(safe-area-inset-top));inset-inline-end:14px;z-index:2}
+button,.btn{display:block;width:100%;border:1px solid #3A3229;background:#26211C;color:#F6F1E9;border-radius:14px;padding:14px;font:600 16px inherit;font-family:inherit;text-align:center;text-decoration:none;cursor:pointer;margin-top:10px}
+.gold{background:linear-gradient(135deg,#D9BC85,#A8844F);color:#12100E;border:0}
+.lang button{width:auto;margin:0;padding:6px 16px;background:#12100Ecc}
+nav{position:sticky;top:0;z-index:3;display:flex;gap:6px;overflow-x:auto;padding:10px 12px;background:#12100Ef2;border-bottom:1px solid #3A3229}
+nav a{flex:1;white-space:nowrap;text-align:center;color:#D9BC85;text-decoration:none;font-size:14px;padding:6px 10px;border:1px solid #3A3229;border-radius:20px}
+section{max-width:720px;margin:0 auto;padding:26px 14px 6px;scroll-margin-top:56px}
+h2{color:#D9BC85;font-size:21px;margin-bottom:12px}
+.masonry{columns:2;column-gap:8px}
+@media(min-width:640px){.masonry{columns:3}}
+.masonry figure{break-inside:avoid;margin-bottom:8px}
+img{display:block;width:100%;border-radius:16px;cursor:pointer}
+figcaption{font-size:13px;color:#A89D8E;padding:4px 6px}
+.card{background:#1D1A17;border:1px solid #3A3229;border-radius:16px;padding:14px;margin-bottom:10px;white-space:pre-line}
+input,textarea{width:100%;background:#1D1A17;border:1px solid #3A3229;border-radius:12px;color:#F6F1E9;padding:13px;font:16px inherit;font-family:inherit;margin-bottom:8px}
+#full{position:fixed;inset:0;z-index:9;background:#000e;display:none;align-items:center;justify-content:center;padding:10px}
+#full img{width:auto;max-width:100%;max-height:100%}
+#android{display:none}
+footer{text-align:center;padding:30px 14px calc(30px + env(safe-area-inset-bottom))}
+</style>
+</head>
+<body>
+<header class="hero">
+  <canvas id="pano"></canvas>
+  <div class="lang"><button id="switch">Français</button></div>
+  <div class="words">
+    <div class="logo">EF</div>
+    <h1>ELITE Furniture</h1>
+    <p data-t="welcome">مرحباً بكم</p>
+    <p class="muted" data-t="tag">أثاث حسب الطلب</p>
+    <a class="btn gold" href="#gallery" data-t="start">اكتشف أعمالنا</a>
+    <a class="btn" id="android" href="https://github.com/hakougho22-a11y/elite-app/releases/latest/download/ELITE.apk" data-t="apk">📲 حمّل تطبيق أندرويد</a>
+  </div>
+</header>
+<nav>
+  <a href="#gallery" data-t="gallery">المعرض</a>
+  <a href="#catalog" data-t="catalog">الكتالوج</a>
+  <a href="#visit" data-t="visit">طلب معاينة</a>
+  <a href="#about" data-t="about">من نحن</a>
+</nav>
+<main>
+  <section id="gallery">
+    <h2 data-t="gallery">المعرض</h2>
+    <div class="masonry" id="photos"></div>
+    <p class="muted" id="galleryState" data-t="loading">جاري التحميل…</p>
+    <button id="more" hidden data-t="more">المزيد من الصور</button>
+  </section>
+  <section id="catalog">
+    <h2 data-t="catalog">الكتالوج</h2>
+    <button data-section="الواجهات" data-t="fronts">الواجهات</button>
+    <button data-section="الإكسسوارات" data-t="accessories">الإكسسوارات</button>
+    <div class="masonry" id="items" style="margin-top:12px"></div>
+    <p class="muted" id="catalogState"></p>
+  </section>
+  <section id="visit">
+    <h2 data-t="visit">طلب معاينة</h2>
+    <form id="form">
+      <input id="name" maxlength="60" required data-p="name" placeholder="الاسم">
+      <input id="phone" type="tel" maxlength="20" required data-p="phone" placeholder="الهاتف">
+      <textarea id="message" maxlength="500" rows="3" data-p="need" placeholder="واش تحتاج؟"></textarea>
+      <button class="gold" id="send" data-t="send">إرسال الطلب</button>
+    </form>
+    <p id="sent" class="muted"></p>
+  </section>
+  <section id="about">
+    <h2 data-t="about">من نحن</h2>
+    <div id="info"></div>
+  </section>
+</main>
+<footer class="muted">ELITE Furniture</footer>
+<div id="full"><img alt=""></div>
+<script>
+const KEY = "AIzaSyCIGPfsFi0jvaCM7r03Zj05lDlE71FtMZA";
+const PROJECT = "projects/elite-furniture-d3164/databases/(default)/documents";
+const API = "https://firestore.googleapis.com/v1/" + PROJECT;
+const $ = id => document.getElementById(id);
+
+const TEXT = {
+  ar: {welcome:"مرحباً بكم",tag:"أثاث حسب الطلب",start:"اكتشف أعمالنا",apk:"📲 حمّل تطبيق أندرويد",gallery:"المعرض",catalog:"الكتالوج",visit:"طلب معاينة",about:"من نحن",loading:"جاري التحميل…",more:"المزيد من الصور",fronts:"الواجهات",accessories:"الإكسسوارات",name:"الاسم",phone:"الهاتف",need:"واش تحتاج؟",send:"إرسال الطلب",soon:"قريباً",error:"تعذر التحميل، تأكد من الإنترنت",empty:"لا توجد عناصر",bad:"اكتب الاسم ورقم هاتف صحيح",thanks:"وصلنا طلبك، شكراً",fail:"ما تبعثش، حاول مرة أخرى",services:"خدماتنا",address:"العنوان",call:"اتصل بنا"},
+  fr: {welcome:"Bienvenue",tag:"Meubles sur mesure",start:"Découvrir nos réalisations",apk:"📲 Télécharger l'application Android",gallery:"Galerie",catalog:"Catalogue",visit:"Demande de visite",about:"À propos",loading:"Chargement…",more:"Plus de photos",fronts:"Façades",accessories:"Accessoires",name:"Nom",phone:"Téléphone",need:"Votre besoin",send:"Envoyer",soon:"Bientôt",error:"Chargement impossible, vérifiez internet",empty:"Aucun article",bad:"Saisissez le nom et un numéro valide",thanks:"Demande reçue, merci",fail:"Envoi impossible, réessayez",services:"Nos services",address:"Adresse",call:"Appelez-nous"}
+};
+let lang = "ar";
+try { lang = localStorage.getItem("lang") === "fr" ? "fr" : "ar"; } catch (e) {}
+const t = k => TEXT[lang][k];
+let info = null;
+
+function translate() {
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === "fr" ? "ltr" : "rtl";
+  document.querySelectorAll("[data-t]").forEach(e => e.textContent = t(e.dataset.t));
+  document.querySelectorAll("[data-p]").forEach(e => e.placeholder = t(e.dataset.p));
+  $("switch").textContent = lang === "fr" ? "العربية" : "Français";
+  showInfo();
+}
+$("switch").onclick = () => {
+  lang = lang === "fr" ? "ar" : "fr";
+  try { localStorage.setItem("lang", lang); } catch (e) {}
+  translate();
+};
+if (/android/i.test(navigator.userAgent)) $("android").style.display = "block";
+
+const value = (doc, k) => ((doc.fields || {})[k] || {}).stringValue || "";
+
+async function get(path) {
+  const r = await fetch(API + path + (path.includes("?") ? "&" : "?") + "key=" + KEY);
+  if (!r.ok) throw new Error(r.status);
+  return r.json();
+}
+
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text) e.textContent = text;
+  return e;
+}
+
+function figure(doc, caption) {
+  const f = el("figure");
+  const data = value(doc, "data");
+  if (data) {
+    const img = el("img");
+    img.src = "data:image/jpeg;base64," + data;
+    img.alt = caption;
+    img.loading = "lazy";
+    img.onclick = () => { $("full").querySelector("img").src = img.src; $("full").style.display = "flex"; };
+    f.append(img);
+  }
+  if (caption) f.append(el("figcaption", "", caption));
+  return f;
+}
+$("full").onclick = () => $("full").style.display = "none";
+
+// رسالة الحالة تتترجم كي تتبدل اللغة
+function state(id, key) {
+  const e = $(id);
+  if (key) e.dataset.t = key; else delete e.dataset.t;
+  e.textContent = key ? t(key) : "";
+}
+
+let next = "";
+const heroPhotos = [];
+async function gallery() {
+  $("more").disabled = true;
+  try {
+    const page = await get("/gallery?pageSize=12" + (next ? "&pageToken=" + encodeURIComponent(next) : ""));
+    for (const doc of page.documents || []) {
+      const f = figure(doc, value(doc, "caption"));
+      $("photos").append(f);
+      const img = f.querySelector("img");
+      if (img && heroPhotos.length < 3) heroPhotos.push(img);
+    }
+    next = page.nextPageToken || "";
+    $("more").hidden = !next;
+    state("galleryState", $("photos").children.length ? "" : "soon");
+  } catch (e) {
+    state("galleryState", "error");
+    $("more").hidden = false;
+  }
+  $("more").disabled = false;
+}
+$("more").onclick = gallery;
+
+let wanted = "";
+async function catalog(section) {
+  wanted = section;
+  $("items").textContent = "";
+  $("catalogState").textContent = t("loading");
+  try {
+    const r = await fetch(API + ":runQuery?key=" + KEY, {method: "POST", body: JSON.stringify({structuredQuery: {
+      from: [{collectionId: "catalog"}],
+      where: {fieldFilter: {field: {fieldPath: "section"}, op: "EQUAL", value: {stringValue: section}}}
+    }})});
+    if (!r.ok) throw new Error(r.status);
+    const rows = await r.json();
+    if (wanted !== section) return;
+    $("items").textContent = "";
+    for (const row of rows) {
+      const d = row.document;
+      if (!d || ((d.fields.deleted || {}).booleanValue)) continue;
+      const name = [value(d, "brand"), value(d, "name"), value(d, "code")].filter(Boolean).join(" ");
+      $("items").append(figure(d, [name, value(d, "note")].filter(Boolean).join(" • ")));
+    }
+    $("catalogState").textContent = $("items").children.length ? "" : t("empty");
+  } catch (e) {
+    $("catalogState").textContent = t("error");
+  }
+}
+document.querySelectorAll("[data-section]").forEach(b => b.onclick = () => catalog(b.dataset.section));
+
+function showInfo() {
+  const box = $("info");
+  box.textContent = "";
+  if (!info) return;
+  if (value(info, "about")) box.append(el("div", "card", value(info, "about")));
+  if (value(info, "services")) box.append(el("div", "card", t("services") + "\n" + value(info, "services")));
+  if (value(info, "address")) box.append(el("div", "card", t("address") + "\n" + value(info, "address")));
+  let n = value(info, "whatsapp").replace(/[^0-9]/g, "");
+  if (n) {
+    if (n.startsWith("0")) n = "213" + n.slice(1);
+    const a = el("a", "btn gold", "WhatsApp");
+    a.href = "https://wa.me/" + n;
+    box.append(a);
+  }
+  if (value(info, "phone")) {
+    const a = el("a", "btn", t("call"));
+    a.href = "tel:" + value(info, "phone").replace(/[^0-9+]/g, "");
+    box.append(a);
+  }
+}
+
+$("form").onsubmit = async e => {
+  e.preventDefault();
+  const name = $("name").value.trim(), phone = $("phone").value.trim(), message = $("message").value.trim();
+  if (!name || phone.length < 9) { $("sent").textContent = t("bad"); return; }
+  $("send").disabled = true;
+  const id = Array.from(crypto.getRandomValues(new Uint8Array(20)), b => (b % 36).toString(36)).join("");
+  try {
+    const r = await fetch(API + ":commit?key=" + KEY, {method: "POST", body: JSON.stringify({writes: [{
+      update: {name: PROJECT + "/requests/" + id, fields: {name: {stringValue: name}, phone: {stringValue: phone}, message: {stringValue: message}}},
+      updateTransforms: [{fieldPath: "at", setToServerValue: "REQUEST_TIME"}],
+      currentDocument: {exists: false}
+    }]})});
+    if (!r.ok) throw new Error(r.status);
+    $("sent").textContent = t("thanks");
+    $("form").reset();
+  } catch (err) {
+    $("sent").textContent = t("fail");
+    $("send").disabled = false;
+  }
+};
+
+// ---------- الواجهة البانورامية ----------
+const canvas = $("pano"), c = canvas.getContext("2d");
+let scene = null, W = 0, H = 0;
+function box(g, x, y, w, h, r) {
+  g.beginPath();
+  g.moveTo(x + r, y);
+  g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r);
+  g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r);
+  g.closePath();
+  g.fillStyle = "#191410"; g.fill();
+  g.strokeStyle = "#C8A566"; g.lineWidth = 1.5; g.stroke();
+}
+function draw(w, h) {
+  const s = document.createElement("canvas");
+  s.width = w; s.height = h;
+  const g = s.getContext("2d"), floor = h * .66, unit = w / 4;
+  const grad = (y0, y1, a, b) => { const l = g.createLinearGradient(0, y0, 0, y1); l.addColorStop(0, a); l.addColorStop(1, b); return l; };
+  g.fillStyle = grad(0, floor, "#0E0C0A", "#2A2119"); g.fillRect(0, 0, w, floor);
+  g.fillStyle = grad(floor, h, "#3A2A1B", "#12100E"); g.fillRect(0, floor, w, h - floor);
+  g.strokeStyle = "#D9BC8533"; g.lineWidth = 1;
+  for (let i = -10; i <= 30; i++) { g.beginPath(); g.moveTo(i * w / 20, floor); g.lineTo((i * 1.8 - 8) * w / 20, h); g.stroke(); }
+  for (let k = 0; k < 4; k++) {
+    const cx = unit * (k + .5), half = unit * .3, top = h * .2;
+    const path = () => { g.beginPath(); g.moveTo(cx - half, floor); g.lineTo(cx - half, top + half); g.arc(cx, top + half, half, Math.PI, 0); g.lineTo(cx + half, floor); };
+    path(); g.fillStyle = grad(top, floor, "#E9C98A", "#5A3F24"); g.fill();
+    g.strokeStyle = "#12100E"; g.lineWidth = 4;
+    g.beginPath(); g.moveTo(cx, top); g.lineTo(cx, floor); g.moveTo(cx - half, top + half); g.lineTo(cx + half, top + half); g.stroke();
+    path(); g.strokeStyle = "#D9BC85"; g.lineWidth = 2; g.stroke();
+    const lx = unit * (k + 1), ly = h * (k % 2 ? .24 : .17);
+    g.beginPath(); g.moveTo(lx, 0); g.lineTo(lx, ly); g.stroke();
+    const glow = g.createRadialGradient(lx, ly, 0, lx, ly, unit * .3);
+    glow.addColorStop(0, "rgba(255,226,170,.47)"); glow.addColorStop(1, "rgba(255,226,170,0)");
+    g.fillStyle = glow; g.fillRect(lx - unit, ly - unit, unit * 2, unit * 2);
+    g.fillStyle = "#FFE9BD"; g.beginPath(); g.arc(lx, ly, unit * .035, 0, 7); g.fill();
+    if (k % 2 === 0) {
+      const z = unit * .34, b = floor + h * .04;
+      box(g, cx - z, b - z * .85, z * 2, z * .65, z * .18);
+      box(g, cx - z * 1.18, b - z * .55, z * .36, z * .55, z * .14);
+      box(g, cx + z * .82, b - z * .55, z * .36, z * .55, z * .14);
+      box(g, cx - z * .82, b - z * .4, z * .82, z * .32, z * .08);
+      box(g, cx, b - z * .4, z * .82, z * .32, z * .08);
+    } else {
+      const z = unit * .3, b = floor + h * .05;
+      box(g, cx - z, b - z * 1.1, z * 2, z, 4);
+      box(g, cx - z * .9, b - z, z * .85, z * .8, 3);
+      box(g, cx + z * .05, b - z, z * .85, z * .8, 3);
+      box(g, cx - z * .2, b - z * 1.45, z * .25, z * .35, z * .1);
+    }
+  }
+  return s;
+}
+function size() {
+  const r = canvas.getBoundingClientRect(), d = Math.min(2, window.devicePixelRatio || 1);
+  if (canvas.width === Math.round(r.width * d) && scene) return;
+  W = canvas.width = Math.round(r.width * d);
+  H = canvas.height = Math.round(r.height * d);
+  scene = draw(W * 2, H);
+}
+function pan(img, time, period, alpha) {
+  const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
+  if (!iw) return;
+  const s = Math.max(H / ih, W * 1.35 / iw), x = -(iw * s - W) * (.5 - .5 * Math.cos(time / period * Math.PI));
+  c.globalAlpha = alpha;
+  c.drawImage(img, x, (H - ih * s) / 2, iw * s, ih * s);
+  c.globalAlpha = 1;
+}
+let since = 0;
+function frame(now) {
+  requestAnimationFrame(frame);
+  if (scrollY > canvas.clientHeight) return;
+  size();
+  if (!heroPhotos.length) {
+    pan(scene, now, 14000, 1);
+    for (let i = 0; i < 40; i++) {
+      const x = (i * 137.5 % 100) / 100 * W, y = (((i * 61.8 % 100) / 100 * H - now * (.01 + i % 7 * .004)) % H + H) % H;
+      c.fillStyle = "rgba(232,207,154," + (.15 + .55 * Math.abs(Math.sin(now / 900 + i))) + ")";
+      c.beginPath(); c.arc(x, y, 1 + i % 3, 0, 7); c.fill();
+    }
+  } else {
+    if (!since) since = now;
+    const time = now - since, i = Math.floor(time / 7000) % heroPhotos.length, at = time % 7000;
+    pan(heroPhotos[i], at, 8200, 1);
+    if (heroPhotos.length > 1 && at > 5800) pan(heroPhotos[(i + 1) % heroPhotos.length], 0, 8200, (at - 5800) / 1200);
+  }
+}
+
+translate();
+requestAnimationFrame(frame);
+gallery();
+get("/public/info").then(d => { info = d; showInfo(); }).catch(() => {});
+</script>
+</body>
+</html>
